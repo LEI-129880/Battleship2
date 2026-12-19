@@ -1,6 +1,7 @@
 services:
   battleship-opponent:
-    build: .
+    build: .   # requer o JAR: mvn clean package
+    image: battleship-game:latest
     ports:
       - "8080:8080"
     environment:
