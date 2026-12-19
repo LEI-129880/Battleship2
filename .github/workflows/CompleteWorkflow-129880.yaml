@@ -98,7 +98,12 @@ jobs:
 
       - name: 7. Publicar a imagem no Docker Hub
         run: docker push --all-tags ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}
-
+      - name: 8. Gerar a documentação (mvn site com Javadoc em docs/apidocs)
+        run: |
+         rm -rf ../docs
+         mvn -B -ntp site
+         cp ../pages/index.html ../docs/index.html
+         touch ../docs/.nojekyll
       - name: 8. Preparar o site para o GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
