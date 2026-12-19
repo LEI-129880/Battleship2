@@ -19,7 +19,7 @@ O projeto inclui o jogo em Java e um servidor REST (Spring Boot) que joga como a
 |---|---|
 | Site do projeto (GitHub Pages) | https://lei-129880.github.io/Battleship2/ |
 | Javadoc | https://lei-129880.github.io/Battleship2/apidocs/ |
-| Imagem Docker (Docker Hub) | `DOCKERHUB_USER/battleship-game:latest` |
+| Imagem Docker (Docker Hub) | `lei129880/battleship-game:latest` |
 | Versão pública na nuvem | *(a preencher com o URL do SnapDeploy)* |
 
 ## Executar com Docker
@@ -27,8 +27,8 @@ O projeto inclui o jogo em Java e um servidor REST (Spring Boot) que joga como a
 A imagem é publicada no Docker Hub pela pipeline de CI/CD sempre que há um push para `main`.
 
 ```bash
-docker pull DOCKERHUB_USER/battleship-game:latest
-docker run -d --name battleship -p 8080:8080 DOCKERHUB_USER/battleship-game:latest
+docker pull lei129880/battleship-game:latest
+docker run -d --name battleship -p 8080:8080 lei129880/battleship-game:latest
 ```
 
 Depois, abrir http://localhost:8080 para ver o estado do servidor.
