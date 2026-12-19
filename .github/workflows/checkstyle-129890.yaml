@@ -15,7 +15,7 @@ jobs:
     name: Checkstyle MethodName 129890
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Verificar nomes de metodos
         uses: dbelyaev/action-checkstyle@v4
         with:
