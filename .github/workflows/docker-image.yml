@@ -1,0 +1,46 @@
+# Ficha 6, parte D.3 – Criar a imagem Docker battleship-game:latest e publicá-la no Docker Hub.
+# Segredos usados: DOCKERHUB_USERNAME e DOCKERHUB_TOKEN (Settings > Secrets and variables > Actions).
+
+name: Docker image (Docker Hub)
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "Battleship2-main/**"
+      - ".github/workflows/docker-image.yml"
+  workflow_dispatch:
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Configurar o JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Criar o JAR (mvn clean package)
+        working-directory: Battleship2-main
+        run: mvn -B -ntp clean package -DskipTests
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Autenticar no Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Construir e publicar battleship-game:latest
+        uses: docker/build-push-action@v6
+        with:
+          context: Battleship2-main
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/battleship-game:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/battleship-game:${{ github.sha }}
