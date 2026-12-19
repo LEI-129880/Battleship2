@@ -10,7 +10,7 @@
 
 	<name>BattleshipGame</name>
 	<description>A Battleship Game player.</description>
-	<url>https://github.com/britoeabreu/Battleship2.git</url>
+	<url>https://lei-129880.github.io/Battleship2/</url>
 
 	<developers>
 	  <developer>
@@ -40,6 +40,24 @@
 		<organization>Iscte-IUL</organization>
 		<roles>
 		  <role>Team Member</role>
+		</roles>
+	  </developer>
+
+	  <developer>
+		<id>LEI-129880</id>
+		<name>Pedro Pereira (129880)</name>
+		<organization>Iscte-IUL</organization>
+		<roles>
+		  <role>Developer</role>
+		</roles>
+	  </developer>
+
+	  <developer>
+		<id>LEI-129890</id>
+		<name>Rafael Balão (129890)</name>
+		<organization>Iscte-IUL</organization>
+		<roles>
+		  <role>Developer</role>
 		</roles>
 	  </developer>
 
@@ -190,14 +208,74 @@
 					</includes>
 				</configuration>
 			</plugin>
+			<!-- Site do projeto (mvn site) gerado diretamente na pasta docs/ da raiz do repositório,
+			     que é a pasta publicada pelo GitHub Pages -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-site-plugin</artifactId>
-				<version>3.12.0</version>
+				<version>3.21.0</version>
 				<configuration>
-					<outputDirectory>${project.basedir}/docs</outputDirectory>
+					<outputDirectory>${project.basedir}/../docs</outputDirectory>
 				</configuration>
+			</plugin>
+			<!-- Javadoc (mvn javadoc:javadoc) gerado em docs/apidocs -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<version>3.11.2</version>
+				<configuration>
+					<reportOutputDirectory>${project.basedir}/../docs</reportOutputDirectory>
+					<destDir>apidocs</destDir>
+					<doclint>none</doclint>
+					<failOnError>false</failOnError>
+					<show>private</show>
+				</configuration>
+			</plugin>
+			<!-- Análise no SonarQube Cloud (mvn sonar:sonar) -->
+			<plugin>
+				<groupId>org.sonarsource.scanner.maven</groupId>
+				<artifactId>sonar-maven-plugin</artifactId>
+				<version>5.1.0.4751</version>
 			</plugin>
 		</plugins>
 	</build>
+
+	<!-- Relatórios incluídos no site do projeto (docs/): informação do projeto e Javadoc (docs/apidocs) -->
+	<reporting>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-project-info-reports-plugin</artifactId>
+				<version>3.8.0</version>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<report>index</report>
+							<report>summary</report>
+							<report>team</report>
+							<report>dependencies</report>
+							<report>plugins</report>
+						</reports>
+					</reportSet>
+				</reportSets>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<version>3.11.2</version>
+				<configuration>
+					<doclint>none</doclint>
+					<failOnError>false</failOnError>
+					<show>private</show>
+				</configuration>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<report>javadoc</report>
+						</reports>
+					</reportSet>
+				</reportSets>
+			</plugin>
+		</plugins>
+	</reporting>
 </project>

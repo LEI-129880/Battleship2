@@ -1,0 +1,11 @@
+# Dependabot: propõe atualizações das dependências Maven e das GitHub Actions
+version: 2
+updates:
+  - package-ecosystem: "maven"
+    directory: "/Battleship2-main"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

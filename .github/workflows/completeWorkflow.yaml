@@ -1,0 +1,130 @@
+# Ficha 6 – Pipeline completa de CI/CD (Rafael Balão, 129890)
+#
+# Corre sempre que há um push para o ramo main e executa, por esta ordem:
+#   1. checkout do código           5. Quality Gate no SonarQube Cloud
+#   2. verificação das dependências 6. construção da imagem Docker
+#   3. compilação (mvn clean compile) 7. publicação da imagem no Docker Hub
+#   4. testes unitários (mvn test)  8. atualização da documentação no GitHub Pages
+#
+# Segredos e variáveis do repositório (Settings > Secrets and variables > Actions):
+#   secrets.DOCKERHUB_USERNAME  – conta do Docker Hub do grupo
+#   secrets.DOCKERHUB_TOKEN     – Personal Access Token do Docker Hub (Read & Write)
+#   secrets.SONAR_TOKEN         – token do SonarQube Cloud
+#   vars.SONAR_ORGANIZATION     – chave da organização no SonarQube Cloud
+#   vars.SONAR_PROJECT_KEY      – chave do projeto no SonarQube Cloud
+
+name: Complete CI/CD pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # necessário para publicar a pasta docs/ no ramo main
+
+concurrency:
+  group: complete-pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE_NAME: battleship-game
+
+jobs:
+  pipeline:
+    name: Build, test, quality, Docker e Pages
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Battleship2-main
+
+    steps:
+      - name: 1. Checkout do código
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # histórico completo para o SonarQube Cloud
+
+      - name: Configurar o JDK 21 (com cache do Maven)
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: 2. Verificar dependências
+        run: |
+          mvn -B -ntp dependency:resolve dependency:resolve-plugins
+          mvn -B -ntp dependency:tree
+
+      - name: 3. Compilar o projeto (mvn clean compile)
+        run: mvn -B -ntp clean compile
+
+      - name: 4. Executar os testes unitários (mvn test)
+        run: mvn -B -ntp test
+
+      - name: 5. Validar a qualidade no SonarQube Cloud (Quality Gate)
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >
+          mvn -B -ntp sonar:sonar
+          -Dsonar.host.url=https://sonarcloud.io
+          -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+          -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+          -Dsonar.qualitygate.wait=true
+          -Dsonar.qualitygate.timeout=300
+
+      - name: Gerar o JAR (mvn package)
+        run: mvn -B -ntp package -DskipTests
+
+      - name: Configurar o Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Autenticar no Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: 6. Construir a imagem Docker
+        uses: docker/build-push-action@v6
+        with:
+          context: Battleship2-main
+          load: true
+          tags: |
+            ${{ env.IMAGE_NAME }}:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+      - name: Testar a imagem (o servidor responde em http://localhost:8080/)
+        run: |
+          docker run -d --name smoke-test -p 8080:8080 ${{ env.IMAGE_NAME }}:latest
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080/; then echo; echo "Servidor OK"; break; fi
+            sleep 2
+          done
+          curl -sf http://localhost:8080/ > /dev/null
+          docker rm -f smoke-test
+
+      - name: 7. Publicar a imagem no Docker Hub
+        run: docker push --all-tags ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}
+
+      - name: 8. Gerar a documentação (mvn site com Javadoc em docs/apidocs)
+        run: |
+          rm -rf ../docs
+          mvn -B -ntp site
+          cp ../pages/index.html ../docs/index.html
+          touch ../docs/.nojekyll
+
+      - name: 8. Atualizar o GitHub Pages (commit da pasta docs/)
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          if git diff --cached --quiet; then
+            echo "A documentação não mudou."
+          else
+            git commit -m "docs: atualizar o GitHub Pages [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
