@@ -73,7 +73,7 @@
         <a class="card" href="https://github.com/LEI-129880/Battleship2"><strong>Repositório GitHub</strong><span>Código, issues e pull requests</span></a>
         <a class="card" href="apidocs/index.html"><strong>Javadoc</strong><span>Documentação da API gerada pelo Maven</span></a>
         <a class="card" href="summary.html"><strong>Site Maven</strong><span>Resumo, equipa, dependências e plugins</span></a>
-        <a class="card" href="https://hub.docker.com/r/DOCKERHUB_USER/battleship-game"><strong>Docker Hub</strong><span>Imagem <code>battleship-game:latest</code></span></a>
+        <a class="card" href="https://hub.docker.com/r/lei129880/battleship-game"><strong>Docker Hub</strong><span>Imagem <code>battleship-game:latest</code></span></a>
       </div>
     </section>
 
@@ -91,8 +91,8 @@
     <section>
       <h2>Executar com Docker</h2>
       <p>A imagem é publicada no Docker Hub pela pipeline de CI/CD sempre que há um push para <code>main</code>.</p>
-      <pre><code>docker pull DOCKERHUB_USER/battleship-game:latest
-docker run -d --name battleship -p 8080:8080 DOCKERHUB_USER/battleship-game:latest</code></pre>
+      <pre><code>docker pull lei129880/battleship-game:latest
+docker run -d --name battleship -p 8080:8080 lei129880/battleship-game:latest</code></pre>
       <p>Depois, abrir <code>http://localhost:8080</code> para ver o estado do servidor.</p>
     </section>
 
