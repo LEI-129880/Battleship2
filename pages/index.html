@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Battleship2 – Batalha Naval</title>
+  <style>
+    :root {
+      --ink: #14213d;
+      --sea: #1d4e89;
+      --foam: #f4f7fb;
+      --line: #d6dee9;
+      --accent: #e07a1f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--foam);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, var(--ink), var(--sea));
+      color: #fff;
+      padding: 3rem 1.25rem 2.5rem;
+    }
+    header .wrap { max-width: 900px; margin: 0 auto; }
+    header h1 { margin: 0 0 .4rem; font-size: clamp(1.8rem, 5vw, 2.8rem); }
+    header p { margin: 0; opacity: .9; max-width: 60ch; }
+    .badges { margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+    main { max-width: 900px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    section { margin-bottom: 2.5rem; }
+    h2 { font-size: 1.3rem; border-bottom: 2px solid var(--accent); display: inline-block; padding-bottom: .2rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .card {
+      background: #fff; border: 1px solid var(--line); border-radius: 10px;
+      padding: 1rem 1.1rem; text-decoration: none; color: inherit;
+      transition: border-color .15s, transform .15s;
+    }
+    a.card:hover { border-color: var(--sea); transform: translateY(-2px); }
+    .card strong { display: block; color: var(--sea); }
+    .card span { font-size: .92rem; color: #4a5568; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    th, td { text-align: left; padding: .6rem .9rem; border-bottom: 1px solid var(--line); }
+    th { background: #eaf0f7; }
+    ol { padding-left: 1.3rem; }
+    pre {
+      background: var(--ink); color: #e8eef7; padding: 1rem; border-radius: 10px;
+      overflow-x: auto; font-size: .9rem;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    footer { text-align: center; font-size: .85rem; color: #64748b; padding: 1.5rem; }
+    @media (max-width: 520px) { th, td { padding: .5rem; font-size: .9rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Battleship2 – Batalha Naval</h1>
+      <p>Jogo da Batalha Naval da época dos Descobrimentos, desenvolvido na UC de Engenharia de Software do Iscte-IUL (2026/2027), com um servidor REST em Spring Boot que joga como adversário.</p>
+      <div class="badges">
+        <a href="https://github.com/LEI-129880/Battleship2/actions/workflows/completeWorkflow.yaml"><img src="https://github.com/LEI-129880/Battleship2/actions/workflows/completeWorkflow.yaml/badge.svg" alt="Complete CI/CD pipeline"></a>
+        <a href="https://github.com/LEI-129880/Battleship2/actions/workflows/maven.yml"><img src="https://github.com/LEI-129880/Battleship2/actions/workflows/maven.yml/badge.svg" alt="Java CI with Maven"></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Ligações</h2>
+      <div class="cards">
+        <a class="card" href="https://github.com/LEI-129880/Battleship2"><strong>Repositório GitHub</strong><span>Código, issues e pull requests</span></a>
+        <a class="card" href="apidocs/index.html"><strong>Javadoc</strong><span>Documentação da API gerada pelo Maven</span></a>
+        <a class="card" href="summary.html"><strong>Site Maven</strong><span>Resumo, equipa, dependências e plugins</span></a>
+        <a class="card" href="https://hub.docker.com/r/DOCKERHUB_USER/battleship-game"><strong>Docker Hub</strong><span>Imagem <code>battleship-game:latest</code></span></a>
+      </div>
+    </section>
+
+    <section>
+      <h2>Grupo</h2>
+      <table>
+        <thead><tr><th>Número</th><th>Nome</th><th>GitHub</th></tr></thead>
+        <tbody>
+          <tr><td>129880</td><td>Pedro Pereira</td><td><a href="https://github.com/LEI-129880">LEI-129880</a></td></tr>
+          <tr><td>129890</td><td>Rafael Balão</td><td><a href="https://github.com/LEI-129890">LEI-129890</a></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Executar com Docker</h2>
+      <p>A imagem é publicada no Docker Hub pela pipeline de CI/CD sempre que há um push para <code>main</code>.</p>
+      <pre><code>docker pull DOCKERHUB_USER/battleship-game:latest
+docker run -d --name battleship -p 8080:8080 DOCKERHUB_USER/battleship-game:latest</code></pre>
+      <p>Depois, abrir <code>http://localhost:8080</code> para ver o estado do servidor.</p>
+    </section>
+
+    <section>
+      <h2>Pipeline de CI/CD</h2>
+      <p>O workflow <code>completeWorkflow.yaml</code> corre a cada push para <code>main</code> e executa, por esta ordem:</p>
+      <ol>
+        <li>Checkout do código</li>
+        <li>Verificação das dependências</li>
+        <li>Compilação (<code>mvn clean compile</code>)</li>
+        <li>Testes unitários (<code>mvn test</code>)</li>
+        <li>Quality Gate no SonarQube Cloud</li>
+        <li>Construção da imagem Docker</li>
+        <li>Publicação da imagem no Docker Hub</li>
+        <li>Atualização desta documentação no GitHub Pages</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>Engenharia de Software · Iscte-IUL · 2026/2027</footer>
+</body>
+</html>
