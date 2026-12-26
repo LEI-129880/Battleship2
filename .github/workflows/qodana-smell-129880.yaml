@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 0
 
       - name: Analisar classes grandes
-        uses: JetBrains/qodana-action@v2026.2
+        uses: JetBrains/qodana-action@v2026.3
         with:
           args: --config qodana-129880.yaml 
           pr-mode: false
