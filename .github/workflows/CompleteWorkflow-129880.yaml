@@ -105,7 +105,7 @@ jobs:
          cp ../pages/index.html ../docs/index.html
          touch ../docs/.nojekyll
       - name: 8. Preparar o site para o GitHub Pages
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
             path: docs
 
