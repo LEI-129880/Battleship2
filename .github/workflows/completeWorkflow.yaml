@@ -123,7 +123,7 @@ jobs:
       # O main está protegido por rulesets (PR obrigatório), por isso o site não é
       # enviado por commit: é publicado diretamente com as actions oficiais do Pages.
       - name: 8. Preparar o site para o GitHub Pages
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: docs
 
